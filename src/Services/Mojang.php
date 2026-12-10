@@ -2,9 +2,12 @@
 
 namespace Kindaw\WhitelistSync\Services;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
-/** Mojang's public APIs. Both return a dashed lowercase UUID and the exact-case name, or null. */
+/** Mojang's public APIs. Both return a dashed lowercase UUID and the exact-case name, or null; they throw when Mojang is down. */
 class Mojang
 {
     /** @return array{uuid: string, name: string}|null */
@@ -13,7 +16,7 @@ class Mojang
         if (! self::validName($name)) {
             return null;
         }
-        $r = Http::timeout(10)->get('https://api.mojang.com/users/profiles/minecraft/'.$name);
+        $r = self::get('https://api.mojang.com/users/profiles/minecraft/'.$name);
 
         return $r->successful() ? self::profile($r->json()) : null;
     }
@@ -28,12 +31,27 @@ class Mojang
         if (! self::validName($name)) {
             return null;
         }
-        $r = Http::timeout(10)->get('https://sessionserver.mojang.com/session/minecraft/hasJoined', [
+        $r = self::get('https://sessionserver.mojang.com/session/minecraft/hasJoined', [
             'username' => $name,
             'serverId' => $serverId,
         ]);
 
         return $r->status() === 200 ? self::profile($r->json()) : null;
+    }
+
+    /** Down or rate limited is not the same answer as "no such player". */
+    private static function get(string $url, array $query = []): Response
+    {
+        try {
+            $r = Http::timeout(10)->get($url, $query);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException(__('whitelist-sync::ui.mojang_error'), 0, $e);
+        }
+        if ($r->serverError() || $r->tooManyRequests()) {
+            throw new RuntimeException(__('whitelist-sync::ui.mojang_error'));
+        }
+
+        return $r;
     }
 
     public static function validName(string $name): bool

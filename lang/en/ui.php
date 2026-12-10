@@ -44,5 +44,8 @@ return [
     'no_expiry' => 'no expiry',
     'delete' => 'Delete',
     'broken_file' => 'whitelist.json is not valid JSON. Fix it in the file manager first; the plugin will not overwrite it.',
+    'wings_unreachable' => 'Could not connect to the server node (Wings). Try again later.',
+    'busy' => 'The whitelist is busy with another change. Try again.',
+    'mojang_error' => 'Mojang is not answering. Try again later.',
     'wings_error' => 'Could not reach the server files (Wings HTTP :status).',
 ];

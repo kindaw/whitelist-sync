@@ -80,7 +80,7 @@ curl -X POST -H "Accept: application/json" \
 
 ### Errors
 
-Panel errors use Pelican's format, for example `{"errors":[{"code":"HttpException","status":"401","detail":"..."}]}`. Two errors use a short form, `{"error": "..."}`.
+Panel errors use Pelican's format, for example `{"errors":[{"code":"HttpException","status":"401","detail":"..."}]}`. Some errors use a short form, `{"error": "..."}`.
 
 | Status | Meaning |
 |---|---|
@@ -88,9 +88,7 @@ Panel errors use Pelican's format, for example `{"errors":[{"code":"HttpExceptio
 | 404 | Unknown server ID, or the launcher API is off. |
 | 422 | `name` or `serverId` missing or malformed. Or `{"error": "invalid_code"}`: the code is wrong, used up or expired. |
 | 429 | Too many calls. |
-| 503 | `{"error": "server_unreachable"}`: the panel could not read or write the server's files, or `whitelist.json` is broken. |
-
-Treat any other `5xx` as a temporary problem too, and try again later.
+| 503 | `{"error": "server_unreachable"}`: the panel could not read or write the server's files, or `whitelist.json` is broken. Or `{"error": "mojang_unreachable"}`: Mojang is not answering. Try again later; the same `serverId` still works until it expires. |
 
 ### Limits and lifetimes
 

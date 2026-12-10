@@ -128,7 +128,12 @@ class ApiController
 
         // Only a serverId we issued for this server counts, or another site could replay a player's /join.
         abort_unless(Cache::get('ws:chal:'.$serverId) === $server->id, 401, 'unknown or expired challenge');
-        $profile = $this->mojang->hasJoined($name, $serverId);
+        try {
+            $profile = $this->mojang->hasJoined($name, $serverId);
+        } catch (RuntimeException $e) {
+            report($e);
+            abort(response()->json(['error' => 'mojang_unreachable'], 503));
+        }
         abort_unless($profile !== null, 401, 'Mojang did not confirm the join');
 
         Cache::forget('ws:chal:'.$serverId);

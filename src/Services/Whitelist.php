@@ -4,6 +4,8 @@ namespace Kindaw\WhitelistSync\Services;
 
 use App\Models\Server;
 use App\Repositories\Daemon\DaemonFileRepository;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
@@ -92,9 +94,13 @@ class Whitelist
 
     protected function change(Server $server, callable $edit): void
     {
-        Cache::lock('ws:file:'.$server->id, 15)->block(10, function () use ($server, $edit) {
-            $this->store($server, self::encode($edit($this->read($server))));
-        });
+        try {
+            Cache::lock('ws:file:'.$server->id, 15)->block(10, function () use ($server, $edit) {
+                $this->store($server, self::encode($edit($this->read($server))));
+            });
+        } catch (LockTimeoutException $e) {
+            throw new RuntimeException(__('whitelist-sync::ui.busy'), 0, $e);
+        }
         $this->console($server, 'whitelist reload');
     }
 
@@ -109,6 +115,8 @@ class Whitelist
                 return null;
             }
             throw new RuntimeException(__('whitelist-sync::ui.wings_error', ['status' => $e->response->status()]), 0, $e);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException(__('whitelist-sync::ui.wings_unreachable'), 0, $e);
         }
     }
 
@@ -122,6 +130,8 @@ class Whitelist
                 ->throw();
         } catch (RequestException $e) {
             throw new RuntimeException(__('whitelist-sync::ui.wings_error', ['status' => $e->response->status()]), 0, $e);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException(__('whitelist-sync::ui.wings_unreachable'), 0, $e);
         }
     }
 

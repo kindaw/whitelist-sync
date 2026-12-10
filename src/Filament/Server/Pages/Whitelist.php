@@ -76,13 +76,13 @@ class Whitelist extends Page
     public function addPlayer(): void
     {
         $this->allowManage();
-        $profile = app(Mojang::class)->lookup(trim($this->newName));
-        if ($profile === null) {
-            $this->notify(__('whitelist-sync::ui.not_found', ['name' => $this->newName]), 'danger');
+        $this->attempt(function () {
+            $profile = app(Mojang::class)->lookup(trim($this->newName));
+            if ($profile === null) {
+                $this->notify(__('whitelist-sync::ui.not_found', ['name' => $this->newName]), 'danger');
 
-            return;
-        }
-        $this->attempt(function () use ($profile) {
+                return;
+            }
             $this->file()->add($this->server(), $profile['uuid'], $profile['name']);
             $this->remember($profile['uuid'], $profile['name'], trim($this->newNote) ?: null);
             $this->reset('newName', 'newNote');
