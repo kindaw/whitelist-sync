@@ -1,0 +1,18 @@
+{
+    "id": "whitelist-sync",
+    "name": "Whitelist Sync",
+    "author": "Kindaw",
+    "version": "0.1.0",
+    "description": "Manage a Minecraft server's whitelist.json from the panel, with a launcher API (Mojang handshake, requests, invite codes).",
+    "category": "plugin",
+    "url": null,
+    "update_url": null,
+    "namespace": "Kindaw\\WhitelistSync",
+    "class": "WhitelistSyncPlugin",
+    "panels": [
+        "server"
+    ],
+    "panel_version": "^1.0.0-rc.4",
+    "api_version": 1,
+    "composer_packages": null
+}

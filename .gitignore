@@ -1,0 +1,10 @@
+# Local tooling
+.phpunit.cache/
+.claude/
+
+# Not released yet: tests and docs stay on this machine
+/tests/
+/scripts/
+/phpunit.xml
+/API.md
+/TESTING.md
