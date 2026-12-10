@@ -5,7 +5,7 @@
     "version": "0.1.1",
     "description": "Manage a Minecraft server's whitelist.json from the panel, with a launcher API (Mojang handshake, requests, invite codes).",
     "category": "plugin",
-    "update_url": "https://pelican.dev/plugins/whitelist-sync/",
+    "update_url": "https://pelican.dev/plugins/whitelist-sync/update.json",
     "namespace": "Kindaw\\WhitelistSync",
     "class": "WhitelistSyncPlugin",
     "panels": [
